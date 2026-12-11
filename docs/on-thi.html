@@ -2,16 +2,32 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Ôn thi Khoa học dữ liệu với bốn mã đề trắc nghiệm có tính giờ.">
-<title>Ôn thi / hocpython</title><link rel="stylesheet" href="./on-thi.css?v=load-fallback-2"><script defer src="./on-thi.js?v=load-fallback-2"></script>
+<meta name="description" content="Ôn thi Khoa học dữ liệu với tám mã đề trắc nghiệm có tính giờ.">
+<meta name="theme-color" content="#f4f0ff">
+<title>Ôn thi / hocpython</title>
+<link rel="stylesheet" href="./on-thi.css?v=bento-clay-20261212"><script defer src="./on-thi.js?v=bento-clay-20261212"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
-<header><a class="brand" href="./">py<span>/</span>kinh tế</a><nav aria-label="Điều hướng"><a href="./">Luyện Python</a><a class="active" href="./on-thi.html">ÔN THI</a></nav></header>
+<header class="site-header"><a class="brand" href="./" aria-label="hocpython, về trang luyện tập">py<span>/</span>kinh tế</a><nav aria-label="Điều hướng"><a href="./">Luyện Python</a><a class="active" aria-current="page" href="./on-thi.html">ÔN THI</a></nav></header>
 <main id="main" tabindex="-1">
-<section class="intro"><p class="eyebrow">KHOA HỌC DỮ LIỆU / PYTHON</p><h1>ÔN THI<span>_</span></h1><p>Chọn một mã đề để bắt đầu. Mỗi đề có 40 câu, 60 phút, tổng 10 điểm.</p></section>
-<section id="picker" class="picker"><div id="resume-prompt" class="resume-prompt" hidden><p id="resume-label"></p><button id="resume-current" class="primary">Tiếp tục bài thi</button><button id="discard-draft" class="secondary">Bỏ bản nháp, chọn mã khác</button></div><h2>Chọn mã đề</h2><div class="cards"><button data-exam="01"><small>MÃ ĐỀ</small><b>01</b><span>40 câu · 60 phút</span></button><button data-exam="02"><small>MÃ ĐỀ</small><b>02</b><span>40 câu · 60 phút</span></button><button data-exam="03"><small>MÃ ĐỀ</small><b>03</b><span>40 câu · 60 phút</span></button><button data-exam="04"><small>MÃ ĐỀ</small><b>04</b><span>40 câu · 60 phút</span></button><button data-exam="05"><small>MÃ ĐỀ</small><b>05</b><span>40 câu · 60 phút</span></button><button data-exam="06"><small>MÃ ĐỀ</small><b>06</b><span>40 câu · 60 phút</span></button><button data-exam="07"><small>MÃ ĐỀ</small><b>07</b><span>40 câu · 60 phút</span></button><button data-exam="08"><small>MÃ ĐỀ</small><b>08</b><span>40 câu · 60 phút</span></button></div></section>
-<section id="quiz" hidden><div class="quiz-head"><div><p class="eyebrow" id="exam-label">MÃ ĐỀ</p><h2 id="progress">Câu 1 / 40</h2></div><div class="clock"><small>THỜI GIAN CÒN</small><strong id="timer">60:00</strong></div></div><p id="answer-progress" class="answer-progress" role="status" aria-live="polite">Đã trả lời 0 / 40 câu</p><progress id="answer-meter" max="40" value="0" aria-label="Tiến độ trả lời"></progress><nav id="question-nav" class="question-nav" aria-label="Đi nhanh đến câu hỏi"></nav><div id="question-list"></div><div class="actions"><button id="submit" class="primary">Nộp bài</button><button id="back" class="secondary">Chọn mã đề khác</button></div></section>
-<section id="result" hidden></section>
-</main><footer>hocpython · <a href="https://github.com/sinzxjee/hocpython">Mã nguồn</a></footer>
+<section class="intro" aria-labelledby="page-title">
+  <div class="intro-copy"><p class="eyebrow"><span class="eyebrow-dot"></span>KHOA HỌC DỮ LIỆU / PYTHON</p><h1 id="page-title">ÔN THI<span>_</span></h1><p>Chọn đề, vào nhịp làm bài và xem lại kết quả ngay sau khi nộp.</p><div class="intro-note"><span class="note-mark" aria-hidden="true">01</span><span>Đề thực hành dành cho sinh viên kinh tế</span></div></div>
+  <div class="intro-stats" aria-label="Thông tin kỳ thi"><div class="stat-card stat-violet"><strong>08</strong><span>mã đề</span></div><div class="stat-card stat-peach"><strong>40</strong><span>câu hỏi</span></div><div class="stat-card stat-mint"><strong>60′</strong><span>phút làm bài</span></div><div class="stat-card stat-yellow"><strong>10</strong><span>điểm tối đa</span></div></div>
+</section>
+<section id="picker" class="picker" aria-labelledby="picker-title">
+  <div id="resume-prompt" class="resume-prompt" hidden><div><p class="eyebrow">BẢN NHÁP ĐANG LƯU</p><p id="resume-label"></p></div><div class="resume-actions"><button id="resume-current" class="primary">Tiếp tục bài thi</button><button id="discard-draft" class="secondary">Bỏ bản nháp</button></div></div>
+  <div class="section-heading"><div><p class="eyebrow">CHỌN NHỊP HỌC CỦA BẠN</p><h2 id="picker-title">Chọn mã đề</h2></div><p class="section-aside">Chạm vào một thẻ để bắt đầu</p></div>
+  <div class="cards" aria-label="Tám mã đề"><button data-exam="01"><small>MÃ ĐỀ</small><b>01</b><span>40 câu <i>·</i> 60 phút</span><em>Bắt đầu làm bài <span aria-hidden="true">↗</span></em></button><button data-exam="02"><small>MÃ ĐỀ</small><b>02</b><span>40 câu <i>·</i> 60 phút</span><em>Bắt đầu làm bài <span aria-hidden="true">↗</span></em></button><button data-exam="03"><small>MÃ ĐỀ</small><b>03</b><span>40 câu <i>·</i> 60 phút</span><em>Bắt đầu làm bài <span aria-hidden="true">↗</span></em></button><button data-exam="04"><small>MÃ ĐỀ</small><b>04</b><span>40 câu <i>·</i> 60 phút</span><em>Bắt đầu làm bài <span aria-hidden="true">↗</span></em></button><button data-exam="05"><small>MÃ ĐỀ</small><b>05</b><span>40 câu <i>·</i> 60 phút</span><em>Bắt đầu làm bài <span aria-hidden="true">↗</span></em></button><button data-exam="06"><small>MÃ ĐỀ</small><b>06</b><span>40 câu <i>·</i> 60 phút</span><em>Bắt đầu làm bài <span aria-hidden="true">↗</span></em></button><button data-exam="07"><small>MÃ ĐỀ</small><b>07</b><span>40 câu <i>·</i> 60 phút</span><em>Bắt đầu làm bài <span aria-hidden="true">↗</span></em></button><button data-exam="08"><small>MÃ ĐỀ</small><b>08</b><span>40 câu <i>·</i> 60 phút</span><em>Bắt đầu làm bài <span aria-hidden="true">↗</span></em></button></div>
+  <p class="picker-footnote"><span aria-hidden="true">✳</span> Mỗi câu đúng được 0,25 điểm. Bản nháp được lưu trên trình duyệt này.</p>
+</section>
+<section id="quiz" hidden aria-label="Bài thi">
+  <div class="quiz-head"><div><p class="eyebrow">BÀI THI ĐANG DIỄN RA</p><h2 id="progress">Câu 1 / 40</h2><p id="exam-label" class="exam-label">MÃ ĐỀ</p></div><div class="clock"><small>THỜI GIAN CÒN</small><strong id="timer">60:00</strong></div></div>
+  <p id="answer-progress" class="answer-progress" role="status" aria-live="polite">Đã trả lời 0 / 40 câu</p><progress id="answer-meter" max="40" value="0" aria-label="Tiến độ trả lời"></progress>
+  <nav id="question-nav" class="question-nav" aria-label="Đi nhanh đến câu hỏi"></nav><div id="question-list"></div>
+  <div class="actions"><button id="submit" class="primary">Nộp bài</button><button id="back" class="secondary">Chọn mã đề khác</button></div>
+</section>
+<section id="result" hidden aria-live="polite"></section>
+</main>
+<footer><span class="footer-mark">py<span>/</span>kinh tế</span><span>Học chắc từng bước.</span><a href="https://github.com/sinzxjee/hocpython">Mã nguồn <span aria-hidden="true">↗</span></a></footer>
 </body></html>
