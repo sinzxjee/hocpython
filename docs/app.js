@@ -14,11 +14,19 @@ const topicData = {
 function restore() {
   try {
     const v = JSON.parse(localStorage.getItem(KEY));
-    if (v && v.sessions && typeof v.sessions === 'object' && !Array.isArray(v.sessions) && Array.isArray(v.history)) return v;
+    if (v && v.sessions && typeof v.sessions === 'object' && !Array.isArray(v.sessions) && Array.isArray(v.history)) {
+      return {
+        ...v,
+        codeByExercise: v.codeByExercise && typeof v.codeByExercise === 'object' && !Array.isArray(v.codeByExercise)
+          ? v.codeByExercise
+          : {},
+      };
+    }
   } catch {}
-  return { topic: 'home', sessions: {}, history: [], exerciseNumbers: {} };
+  return { topic: 'home', sessions: {}, history: [], exerciseNumbers: {}, codeByExercise: {} };
 }
 const state = restore();
+state.codeByExercise ??= {};
 if (!topicData[state.topic]) state.topic = 'home';
 let busy = false, cancelRunner = null, toastTimeout, saveTimeout, editorInstance = null, monacoPromise = null, editorFontSize = 17, syncingEditor = false;
 const escape = text => String(text ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -122,20 +130,57 @@ function loadMonaco() {
 }
 function basicDiagnostics() {
   if (!editorInstance || !window.monaco) return;
-  const text = editorInstance.getValue(), stack = [], pairs = { ')': '(', ']': '[', '}': '{' }, markers = [];
-  let quote = '', escaped = false, comment = false, line = 1, column = 0;
-  for (const char of text) {
+  const text = editorInstance.getValue();
+  const stack = [], pairs = { ')': '(', ']': '[', '}': '{' }, markers = [];
+  let quote = '', triple = false, escaped = false, comment = false, line = 1, column = 0;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
     column++;
-    if (char === '\n') { line++; column = 0; comment = false; if (quote === "'") quote = ''; continue; }
+    if (quote) {
+      if (triple && !escaped && text.startsWith(quote.repeat(3), i)) {
+        quote = ''; triple = false; i += 2; column += 2; continue;
+      }
+      if (!triple && char === '\n') {
+        line++; column = 0; comment = false; quote = ''; escaped = false; continue;
+      }
+      if (char === '\n') { line++; column = 0; continue; }
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (!triple && char === quote) quote = '';
+      continue;
+    }
+    if (char === '\n') { line++; column = 0; comment = false; continue; }
     if (comment) continue;
-    if (quote) { if (escaped) escaped = false; else if (char === '\\') escaped = true; else if (char === quote) quote = ''; continue; }
     if (char === '#') { comment = true; continue; }
-    if (char === '"' || char === "'") { quote = char; continue; }
+    if (char === '"' || char === "'") {
+      quote = char;
+      triple = text.startsWith(char.repeat(3), i);
+      if (triple) { i += 2; column += 2; }
+      continue;
+    }
     if ('([{'.includes(char)) stack.push({ char, line, column });
-    else if (pairs[char]) { const open = stack.pop(); if (!open || open.char !== pairs[char]) markers.push({ startLineNumber: line, startColumn: column, endLineNumber: line, endColumn: column + 1, message: 'Dấu ngoặc chưa khớp.', severity: window.monaco.MarkerSeverity.Error }); }
+    else if (pairs[char]) {
+      const open = stack.pop();
+      if (!open || open.char !== pairs[char]) markers.push({
+        startLineNumber: line, startColumn: column, endLineNumber: line,
+        endColumn: column + 1, message: 'Dấu ngoặc chưa khớp.',
+        severity: window.monaco.MarkerSeverity.Error,
+      });
+    }
   }
-  if (quote) markers.push({ startLineNumber: line, startColumn: Math.max(1, column), endLineNumber: line, endColumn: Math.max(2, column + 1), message: 'Dấu nháy chưa đóng.', severity: window.monaco.MarkerSeverity.Error });
-  if (stack.length) { const open = stack[stack.length - 1]; markers.push({ startLineNumber: open.line, startColumn: open.column, endLineNumber: open.line, endColumn: open.column + 1, message: 'Thiếu dấu đóng ngoặc.', severity: window.monaco.MarkerSeverity.Error }); }
+  if (quote) markers.push({
+    startLineNumber: line, startColumn: Math.max(1, column),
+    endLineNumber: line, endColumn: Math.max(2, column + 1),
+    message: 'Dấu nháy chưa đóng.', severity: window.monaco.MarkerSeverity.Error,
+  });
+  if (stack.length) {
+    const open = stack[stack.length - 1];
+    markers.push({
+      startLineNumber: open.line, startColumn: open.column,
+      endLineNumber: open.line, endColumn: open.column + 1,
+      message: 'Thiếu dấu đóng ngoặc.', severity: window.monaco.MarkerSeverity.Error,
+    });
+  }
   window.monaco.editor.setModelMarkers(editorInstance.getModel(), 'hocpython-basic-lint', markers);
 }
 function renderDiscussion(item) {
@@ -367,7 +412,6 @@ $('code').addEventListener('keydown', event => {
 });
 $('stdin').oninput = () => { if (current()) { current().stdin = $('stdin').value; save(); } };
 window.addEventListener('pagehide', save);
-window.addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save();});
 $('reset').onclick = () => {
   if (session()?.ended) return toast('Lượt thi đã kết thúc. Tạo đề mới để luyện tiếp.');
