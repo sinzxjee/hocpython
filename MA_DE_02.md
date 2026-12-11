@@ -18,12 +18,12 @@
 
 ### Câu 1
 
-Kết quả của phép chia nguyên x // 3 với x = 17 là gì?
+Cho x = 17. Giá trị của print(x // 3) là gì?
 
-A. N chia lấy phần nguyên
-B. N chia lấy phần dư
-C. N nhân 3
-D. Lỗi cú pháp
+A. 5
+B. 6
+C. 2
+D. 17
 
 ### Câu 2
 
@@ -63,7 +63,7 @@ D. return x + 2
 
 ### Câu 6
 
-17umPy cộng hai mảng cùng kích thước theo cách nào?
+NumPy cộng hai mảng cùng kích thước theo cách nào?
 
 A. Theo từng phần tử
 B. Nối chuỗi
@@ -99,7 +99,7 @@ D. Lỗi
 
 ### Câu 10
 
-Lấy hàng 2, cột 1 của ma trận 17umPy dùng chỉ số nào?
+Lấy hàng 2, cột 1 của ma trận NumPy dùng chỉ số nào?
 
 A. [0,1]
 B. [1,0]
@@ -108,7 +108,7 @@ D. [1,2]
 
 ### Câu 11
 
-Hàm 17umPy tìm giá trị lớn nhất là gì?
+Hàm NumPy tìm giá trị lớn nhất là gì?
 
 A. np.min
 B. np.sum
@@ -370,9 +370,9 @@ D. Đổi hồi quy thành cụm
 
 ### Câu 40
 
-Dữ liệu có ngoại lệ và thang đo lệch nên làm gì trong bối cảnh ngân hàng?
+Một DataFrame theo tháng thiếu CPI và PPI. Muốn ghép hai bảng theo cột Tháng, thao tác nào phù hợp?
 
 A. Xóa hết
 B. Tăng số lần dự đoán
-C. Kiểm tra ngoại lệ và chuẩn hóa phù hợp
-D. Đổi hồi quy thành phân cụm
+C. Dùng merge với khóa Tháng
+D. Chuyển hai bảng thành chuỗi
