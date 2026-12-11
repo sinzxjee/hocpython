@@ -88,6 +88,8 @@
 
 **Câu 39 – C.** Cần chẩn đoán và tiền xử lý có cơ sở.
 
+
+**Câu 40 – C.** Kiểm tra ngoại lệ và chuẩn hóa phù hợp giúp giảm ảnh hưởng của dữ liệu bất thường và chênh lệch thang đo.
 ## MA_DE_02
 
 ### Đáp án nhanh
@@ -174,6 +176,8 @@
 
 **Câu 39 – C.** Cần chẩn đoán và tiền xử lý có cơ sở.
 
+
+**Câu 40 – C.** Kiểm tra ngoại lệ và chuẩn hóa phù hợp giúp giảm ảnh hưởng của dữ liệu bất thường và chênh lệch thang đo.
 ## MA_DE_03
 
 ### Đáp án nhanh
@@ -260,6 +264,8 @@
 
 **Câu 39 – C.** Cần chẩn đoán và tiền xử lý có cơ sở.
 
+
+**Câu 40 – C.** Kiểm tra ngoại lệ và chuẩn hóa phù hợp giúp giảm ảnh hưởng của dữ liệu bất thường và chênh lệch thang đo.
 ## MA_DE_04
 
 ### Đáp án nhanh
@@ -346,3 +352,5 @@
 
 **Câu 39 – C.** Cần chẩn đoán và tiền xử lý có cơ sở.
 
+
+**Câu 40 – C.** Kiểm tra ngoại lệ và chuẩn hóa phù hợp giúp giảm ảnh hưởng của dữ liệu bất thường và chênh lệch thang đo.
