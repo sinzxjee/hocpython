@@ -367,3 +367,12 @@ B. Tăng dự đoán
 C. Kiểm tra ngoại lệ và chuẩn hóa phù hợp
 D. Đổi hồi quy thành cụm
 
+
+### Câu 40
+
+Dữ liệu có ngoại lệ và thang đo lệch nên làm gì trong bối cảnh ngân hàng?
+
+A. Xóa hết
+B. Tăng số lần dự đoán
+C. Kiểm tra ngoại lệ và chuẩn hóa phù hợp
+D. Đổi hồi quy thành phân cụm
