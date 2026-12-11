@@ -2,7 +2,7 @@ const RAW='https://raw.githubusercontent.com/sinzxjee/hocpython/main/';
 const $=id=>document.getElementById(id);
 let examNo=null, questions=[], answers={}, deadline=0, ticker=null, ended=false;
 function parseExam(md){
- const blocks=[...md.matchAll(/^### Câu (\d+)[^\n]*\n\n([\s\S]*?)(?=^### Câu |\s*$)/gm)];
+ const blocks=[...md.matchAll(/^### Câu (\d+)[^\n]*\n\n([\s\S]*?)(?=^### Câu |(?![\s\S]))/gm)];
  return blocks.map(m=>{const lines=m[2].trim().split('\n');const cut=lines.findIndex(x=>/^[A-D]\. /.test(x));return{n:+m[1],prompt:lines.slice(0,cut).join('\n'),options:lines.slice(cut).filter(x=>/^[A-D]\. /.test(x)).map(x=>x.slice(3))};}).filter(q=>q.options.length===4);
 }
 async function start(no){
