@@ -28,7 +28,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 #quiz>.quiz-head{grid-row:1}
 #quiz>.answer-progress{grid-row:2}
 #quiz>#answer-meter{grid-row:3}
-#question-nav{grid-column:1;grid-row:4;position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:12px;background:var(--panel);border:1px solid var(--line)}
+#question-nav{grid-column:1;grid-row:4;grid-template-columns:repeat(4,minmax(0,1fr));position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:12px;background:var(--panel);border:1px solid var(--line)}
 #question-nav::before{content:"ĐI ĐẾN CÂU";display:block;grid-column:1/-1;margin:0 0 8px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px}
 #question-list{grid-column:2;grid-row:4;min-width:0}
 #quiz>.actions{grid-column:2;grid-row:5;align-self:start}
@@ -36,7 +36,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:760px){
  #quiz:not([hidden]){grid-template-columns:minmax(0,1fr);column-gap:0}
  #quiz>.quiz-head,#quiz>.answer-progress,#quiz>#answer-meter,#question-nav,#question-list,#quiz>.actions{grid-column:1}
- #question-nav{grid-row:4;position:sticky;top:0;max-height:none;overflow:visible;grid-template-columns:repeat(8,minmax(30px,1fr));padding:8px;z-index:4}
+ #question-nav{grid-row:4;position:sticky;top:0;max-height:120px;overflow-y:auto;grid-template-columns:repeat(8,minmax(30px,1fr));padding:8px;z-index:4}
  #question-nav::before{grid-column:1/-1}
  #question-list{grid-row:5}
  #quiz>.actions{grid-row:6}
