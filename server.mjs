@@ -38,12 +38,12 @@ async function getExercise(id) {
   try { return JSON.parse(await readFile(resolve(dataRoot, id + '.json'), 'utf8')); }
   catch { throw new HttpError(404, 'Không tìm thấy bài. Hãy tạo bài mới.'); }
 }
-const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };
 export function createServer() {
   return http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'same-origin');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
     try {
       const url = new URL(req.url, 'http://localhost');
       if (url.pathname === '/api/config' && req.method === 'GET') {
@@ -51,7 +51,12 @@ export function createServer() {
       }
       if (url.pathname.startsWith('/api/')) {
         const origin = req.headers.origin;
-        if (origin && new URL(origin).host !== req.headers.host) throw new HttpError(403, 'Yêu cầu từ nguồn không hợp lệ.');
+        if (origin) {
+          let originHost;
+          try { originHost = new URL(origin).host; }
+          catch { throw new HttpError(403, 'Yêu cầu từ nguồn không hợp lệ.'); }
+          if (originHost !== req.headers.host) throw new HttpError(403, 'Yêu cầu từ nguồn không hợp lệ.');
+        }
         rateLimit(req);
         if (req.method !== 'POST') throw new HttpError(405, 'Phương thức không hỗ trợ.');
         const body = await readBody(req);
@@ -83,7 +88,10 @@ export function createServer() {
         throw new HttpError(404, 'Không có API này.');
       }
       if (!['GET', 'HEAD'].includes(req.method)) throw new HttpError(405, 'Phương thức không hỗ trợ.');
-      const path = resolve(root, '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
+      let decodedPath;
+      try { decodedPath = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname); }
+      catch { throw new HttpError(400, 'Đường dẫn không hợp lệ.'); }
+      const path = resolve(root, '.' + decodedPath);
       if (!path.startsWith(root.endsWith(sep) ? root : root + sep)) throw new HttpError(403, 'Đường dẫn không hợp lệ.');
       let file; try { file = await readFile(path); } catch { throw new HttpError(404, 'Không tìm thấy trang.'); }
       res.setHeader('Content-Type', (mime[extname(path)] || 'application/octet-stream') + '; charset=utf-8');
