@@ -1,28 +1,183 @@
-const RAW='https://raw.githubusercontent.com/sinzxjee/hocpython/main/';
-const $=id=>document.getElementById(id);
-let examNo=null, questions=[], answers={}, deadline=0, ticker=null, ended=false;
-function parseExam(md){
- const blocks=[...md.matchAll(/^### Câu (\d+)[^\n]*\n\n([\s\S]*?)(?=^### Câu |(?![\s\S]))/gm)];
- return blocks.map(m=>{const lines=m[2].trim().split('\n');const cut=lines.findIndex(x=>/^[A-D]\. /.test(x));return{n:+m[1],prompt:lines.slice(0,cut).join('\n'),options:lines.slice(cut).filter(x=>/^[A-D]\. /.test(x)).map(x=>x.slice(3))};}).filter(q=>q.options.length===4);
+const $ = id => document.getElementById(id);
+const EXAM_MINUTES = 60;
+const DRAFT_KEY = 'examDraft';
+let examNo = null;
+let questions = [];
+let answers = {};
+let deadline = 0;
+let ticker = null;
+let ended = false;
+let submitting = false;
+
+function parseExam(markdown) {
+  const blocks = [...markdown.matchAll(/^### Câu (\d+)[^\n]*\n\n([\s\S]*?)(?=^### Câu |(?![\s\S]))/gm)];
+  return blocks.map((match) => {
+    const lines = match[2].trim().split('\n');
+    const firstOption = lines.findIndex((line) => /^[A-D]\. /.test(line));
+    return {
+      number: Number(match[1]),
+      prompt: lines.slice(0, firstOption).join('\n'),
+      options: lines.slice(firstOption)
+        .filter((line) => /^[A-D]\. /.test(line))
+        .map((line) => line.slice(3)),
+    };
+  }).filter((question) => question.options.length === 4);
 }
-async function start(no){
- examNo=no;ended=false;answers={};$('picker').hidden=true;$('result').hidden=true;$('quiz').hidden=false;$('exam-label').textContent='MÃ ĐỀ '+no;
- $('question-list').innerHTML='<p>Đang tải đề…</p>';
- try{const res=await fetch(RAW+'MA_DE_'+no+'.md');if(!res.ok)throw Error('Không tải được đề.');questions=parseExam(await res.text());if(questions.length!==40)throw Error('Đề không đủ 40 câu.');
- $('question-list').innerHTML=questions.map((q,i)=>'<article class="question" id="q'+i+'"><h3>Câu '+q.n+'</h3><p>'+esc(q.prompt)+'</p><div class="options">'+q.options.map((o,j)=>'<label><input type="radio" name="q'+i+'" value="'+String.fromCharCode(65+j)+'"><span><b>'+String.fromCharCode(65+j)+'.</b> '+esc(o)+'</span></label>').join('')+'</div></article>').join('');
- $('question-list').onchange=e=>{if(e.target.matches('input[type=radio]'))answers[e.target.name.slice(1)]=e.target.value;localStorage.setItem('examDraft',JSON.stringify({examNo,answers,deadline}));renderAnswerProgress();};
- deadline=Date.now()+3600000;localStorage.setItem('examDraft',JSON.stringify({examNo,answers,deadline}));tick();ticker=setInterval(tick,1000);renderAnswerProgress();
- }catch(e){$('question-list').innerHTML='<p class="error">'+esc(e.message)+'</p>';}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[char]);
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function renderAnswerProgress(){const n=Object.keys(answers).length;$('answer-progress').textContent='Đã trả lời '+n+' / 40 câu';$('progress').textContent='40 câu · '+n+' đã trả lời';$('answer-meter').value=n;const nav=$('question-nav');if(nav&&!nav.childElementCount)nav.innerHTML=questions.map((q,i)=>'<a href="#q'+i+'" aria-label="Đi đến câu '+q.n+'" title="Câu '+q.n+'">'+q.n+'</a>').join('');nav?.querySelectorAll('a').forEach((a,i)=>{a.classList.toggle('answered',Boolean(answers[i]));a.setAttribute('aria-current',i===0?'step':'false');});}
-function tick(){const sec=Math.max(0,Math.ceil((deadline-Date.now())/1000));$('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');if(sec===0)finish(true);}
-async function finish(auto=false){if(ended||questions.length!==40)return;if(!auto&&!confirm('Nộp bài và kết thúc lượt thi?'))return;clearInterval(ticker);
- try{const r=await fetch(RAW+'KEY.md');if(!r.ok)throw Error('Không tải được đáp án.');const key=await r.text();const section=key.split('## MA_DE_'+examNo)[1]?.split('## MA_DE_')[0]||'';const quick=section.match(/### Đáp án nhanh\s+([\s\S]*?)\s+### Giải thích/);if(!quick)throw Error('Không đọc được đáp án.');
- const correct={};for(const m of quick[1].matchAll(/(\d+)\. ([A-D])/g))correct[+m[1]-1]=m[2];let score=0;
- $('result').innerHTML='<div class="result-card"><p class="eyebrow">KẾT QUẢ / MÃ ĐỀ '+examNo+'</p><h2 id="score"></h2><p id="summary"></p><button id="again" class="primary">Làm mã đề khác</button></div>';
- questions.forEach((q,i)=>{const ok=answers[i]===correct[i];if(ok)score+=.25;const el=document.querySelector('#q'+i);el.classList.add(ok?'correct':'wrong');el.insertAdjacentHTML('beforeend','<p class="reveal">Đáp án: <b>'+correct[i]+'</b>'+(answers[i]?' · Bạn chọn: '+answers[i]:' · Chưa trả lời')+'</p>');});
- $('score').textContent=score.toFixed(2)+' / 10 điểm';$('summary').textContent=Object.keys(answers).length+' / 40 câu đã trả lời'+(auto?' · Hệ thống đã tự nộp khi hết giờ.':'');$('again').onclick=()=>{$('result').hidden=true;$('picker').hidden=false;$('quiz').hidden=true;};$('result').hidden=false;$('result').scrollIntoView({behavior:'smooth'});
- }catch(e){$('result').hidden=false;$('result').innerHTML='<p class="error">'+esc(e.message)+'</p>';}
+
+function saveDraft() {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ examNo, answers, deadline }));
+  } catch {
+    $('answer-progress').textContent = 'Không thể lưu bài trên trình duyệt này.';
+  }
 }
-document.querySelectorAll('[data-exam]').forEach(b=>b.onclick=()=>start(b.dataset.exam));$('submit').onclick=()=>{const left=40-Object.keys(answers).length;if(left&&!confirm('Bạn còn '+left+' câu chưa trả lời. Nộp bài luôn?'))return;finish(false);};$('back').onclick=()=>{if(confirm('Rời bài thi? Tiến độ hiện tại sẽ mất.')){clearInterval(ticker);ended=true;$('quiz').hidden=true;$('picker').hidden=false;}};
+
+function renderAnswerProgress() {
+  const answered = Object.keys(answers).length;
+  $('answer-progress').textContent = 'Đã trả lời ' + answered + ' / 40 câu';
+  $('progress').textContent = '40 câu · ' + answered + ' đã trả lời';
+  $('answer-meter').value = answered;
+  const nav = $('question-nav');
+  nav.innerHTML = questions.map((question, index) =>
+    '<a href="#q' + index + '" aria-label="Đi đến câu ' + question.number
+      + '" title="Câu ' + question.number + '" class="'
+      + (answers[index] ? 'answered' : '') + '">' + question.number + '</a>').join('');
+}
+
+function renderQuestions() {
+  $('question-list').innerHTML = questions.map((question, index) =>
+    '<article class="question" id="q' + index + '"><h3>Câu ' + question.number
+      + '</h3><p>' + escapeHtml(question.prompt) + '</p><div class="options">'
+      + question.options.map((option, optionIndex) => {
+        const letter = String.fromCharCode(65 + optionIndex);
+        return '<label><input type="radio" name="q' + index + '" value="' + letter
+          + '" ' + (answers[index] === letter ? 'checked' : '') + '>'
+          + '<span><b>' + letter + '.</b> ' + escapeHtml(option) + '</span></label>';
+      }).join('') + '</div></article>').join('');
+
+  $('question-list').onchange = (event) => {
+    if (!event.target.matches('input[type="radio"]') || ended || submitting) return;
+    answers[event.target.name.slice(1)] = event.target.value;
+    saveDraft();
+    renderAnswerProgress();
+  };
+}
+
+async function start(number, draft = null) {
+  examNo = number;
+  ended = false;
+  submitting = false;
+  answers = draft?.answers || {};
+  deadline = draft?.deadline || Date.now() + EXAM_MINUTES * 60_000;
+  $('picker').hidden = true;
+  $('result').hidden = true;
+  $('quiz').hidden = false;
+  $('back').hidden = true;
+  $('exam-label').textContent = 'MÃ ĐỀ ' + number;
+  $('question-list').innerHTML = '<p role="status">Đang tải đề…</p>';
+
+  try {
+    const response = await fetch('./MA_DE_' + number + '.md');
+    if (!response.ok) throw new Error('Không tải được đề.');
+    questions = parseExam(await response.text());
+    if (questions.length !== 40) throw new Error('Đề không đủ 40 câu.');
+    renderQuestions();
+    renderAnswerProgress();
+    saveDraft();
+    tick();
+    ticker = setInterval(tick, 1000);
+  } catch (error) {
+    $('question-list').innerHTML = '<p class="error" role="alert">' + escapeHtml(error.message) + '</p>';
+  }
+}
+
+function tick() {
+  const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  $('timer').textContent = String(Math.floor(seconds / 60)).padStart(2, '0')
+    + ':' + String(seconds % 60).padStart(2, '0');
+  if (seconds === 0) finish(true);
+}
+
+async function finish(automatic = false) {
+  if (ended || submitting || questions.length !== 40) return;
+  const unanswered = 40 - Object.keys(answers).length;
+  if (!automatic && !confirm(unanswered
+    ? 'Bạn còn ' + unanswered + ' câu chưa trả lời. Nộp bài và kết thúc lượt thi?'
+    : 'Nộp bài và kết thúc lượt thi?')) return;
+
+  submitting = true;
+  clearInterval(ticker);
+  document.querySelectorAll('#question-list input').forEach((input) => { input.disabled = true; });
+
+  try {
+    const response = await fetch('./KEY.md');
+    if (!response.ok) throw new Error('Không tải được đáp án. Hãy kiểm tra mạng rồi thử nộp lại.');
+    const key = await response.text();
+    const section = key.split('## MA_DE_' + examNo)[1]?.split('## MA_DE_')[0] || '';
+    const quick = section.match(/### Đáp án nhanh\s+([\s\S]*?)\s+### Giải thích/);
+    if (!quick) throw new Error('Không đọc được đáp án. Hãy thử nộp lại.');
+    const correct = {};
+    for (const match of quick[1].matchAll(/(\d+)\. ([A-D])/g)) correct[Number(match[1]) - 1] = match[2];
+    if (Object.keys(correct).length !== 40) throw new Error('Bảng đáp án chưa đủ 40 câu. Hãy thử nộp lại.');
+
+    let score = 0;
+    questions.forEach((question, index) => {
+      const right = correct[index];
+      const chosen = answers[index];
+      if (chosen === right) score += 0.25;
+      const card = document.querySelector('#q' + index);
+      card.classList.add(chosen === right ? 'correct' : 'wrong');
+      card.insertAdjacentHTML('beforeend', '<p class="reveal">Đáp án: <b>' + right
+        + '</b>' + (chosen ? ' · Bạn chọn: ' + chosen : ' · Chưa trả lời') + '</p>');
+    });
+
+    ended = true;
+    localStorage.removeItem(DRAFT_KEY);
+    $('result').innerHTML = '<div class="result-card"><p class="eyebrow">KẾT QUẢ THI</p><h2 id="score"></h2><p id="summary"></p><button id="again" class="primary">Chọn mã đề khác</button></div>';
+    $('score').textContent = score.toFixed(2) + ' / 10 điểm';
+    $('summary').textContent = Object.keys(answers).length + ' / 40 câu đã trả lời'
+      + (automatic ? ' · Hệ thống tự nộp khi hết giờ.' : '');
+    $('result').hidden = false;
+    $('result').scrollIntoView({ behavior: 'smooth' });
+    $('again').onclick = () => {
+      $('result').hidden = true;
+      $('picker').hidden = false;
+      $('quiz').hidden = true;
+      $('back').hidden = false;
+    };
+  } catch (error) {
+    $('result').innerHTML = '<p class="error" role="alert">' + escapeHtml(error.message) + '</p>';
+    $('result').hidden = false;
+    document.querySelectorAll('#question-list input').forEach((input) => { input.disabled = false; });
+    if (deadline > Date.now()) ticker = setInterval(tick, 1000);
+  } finally {
+    submitting = false;
+  }
+}
+
+document.querySelectorAll('[data-exam]').forEach((button) => {
+  button.addEventListener('click', () => start(button.dataset.exam));
+});
+$('submit').addEventListener('click', () => finish(false));
+$('back').addEventListener('click', () => {
+  if (!confirm('Rời bài thi? Bản nháp vẫn được lưu để bạn tiếp tục sau.')) return;
+  clearInterval(ticker);
+  $('quiz').hidden = true;
+  $('picker').hidden = false;
+});
+try {
+  const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+  if (draft?.examNo && draft.deadline > Date.now() && draft.answers) {
+    start(String(draft.examNo), draft);
+  } else if (draft) {
+    localStorage.removeItem(DRAFT_KEY);
+  }
+} catch {
+  localStorage.removeItem(DRAFT_KEY);
+}
