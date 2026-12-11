@@ -24,6 +24,12 @@ function parseExam(markdown) {
   }).filter((question) => question.options.length === 4);
 }
 
+async function fetchExamAsset(filename) {
+  const localResponse = await fetch('./' + filename);
+  if (localResponse.ok) return localResponse;
+  return fetch('https://raw.githubusercontent.com/sinzxjee/hocpython/main/' + filename);
+}
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -84,7 +90,7 @@ async function start(number, draft = null) {
   $('question-list').innerHTML = '<p role="status">Đang tải đề…</p>';
 
   try {
-    const response = await fetch('./MA_DE_' + number + '.md');
+    const response = await fetchExamAsset('MA_DE_' + number + '.md');
     if (!response.ok) throw new Error('Không tải được đề.');
     questions = parseExam(await response.text());
     if (questions.length !== 40) throw new Error('Đề không đủ 40 câu.');
@@ -117,7 +123,7 @@ async function finish(automatic = false) {
   document.querySelectorAll('#question-list input').forEach((input) => { input.disabled = true; });
 
   try {
-    const response = await fetch('./KEY.md');
+    const response = await fetchExamAsset('KEY.md');
     if (!response.ok) throw new Error('Không tải được đáp án. Hãy kiểm tra mạng rồi thử nộp lại.');
     const key = await response.text();
     const section = key.split('## MA_DE_' + examNo)[1]?.split('## MA_DE_')[0] || '';
