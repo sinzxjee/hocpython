@@ -200,6 +200,7 @@ function render() {
   $('workspace').hidden = home || !e;
   $('discussion').hidden = home || !e || state.topic === 'exam';
   $('feedback').hidden = true;
+  $('submit').hidden = state.topic === 'exam';
   $('exam-result').hidden = true;
   showStats();
   if(home){renderDashboard();return;}
