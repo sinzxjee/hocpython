@@ -43,3 +43,5 @@ button:disabled{opacity:.55;cursor:not-allowed}
 }
 
 .resume-prompt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px;margin:12px 0 22px;border:1px solid var(--accent);background:var(--soft)}.resume-prompt p{flex-basis:100%;margin:0;font-weight:600}.resume-prompt button{min-height:44px;padding:8px 13px;border:1px solid var(--ink);font:inherit;cursor:pointer}.resume-prompt .primary{background:var(--ink);color:var(--bg)}.resume-prompt .secondary{background:var(--panel);color:var(--ink)}
+
+.resume-prompt[hidden]{display:none!important}
