@@ -75,6 +75,7 @@ async function start(number, draft = null) {
   submitting = false;
   answers = draft?.answers || {};
   deadline = draft?.deadline || Date.now() + EXAM_MINUTES * 60_000;
+  $('resume-prompt').hidden = true;
   $('picker').hidden = true;
   $('result').hidden = true;
   $('quiz').hidden = false;
@@ -174,7 +175,14 @@ $('back').addEventListener('click', () => {
 try {
   const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
   if (draft?.examNo && draft.deadline > Date.now() && draft.answers) {
-    start(String(draft.examNo), draft);
+    const resumeNumber = String(draft.examNo).padStart(2, '0');
+    $('resume-label').textContent = 'Bạn còn bài thi mã ' + resumeNumber + ' chưa nộp.';
+    $('resume-prompt').hidden = false;
+    $('resume-current').addEventListener('click', () => start(resumeNumber, draft));
+    $('discard-draft').addEventListener('click', () => {
+      localStorage.removeItem(DRAFT_KEY);
+      $('resume-prompt').hidden = true;
+    });
   } else if (draft) {
     localStorage.removeItem(DRAFT_KEY);
   }
